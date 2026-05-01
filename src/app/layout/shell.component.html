@@ -1,0 +1,129 @@
+<div class="min-h-screen">
+  @if (mobileSidebarOpen()) {
+    <button
+      class="fixed inset-0 z-30 bg-slate-950/30 backdrop-blur-sm lg:hidden"
+      type="button"
+      aria-label="بستن منو"
+      (click)="closeMobileSidebar()"
+    ></button>
+  }
+
+  <div class="shell-frame flex min-h-screen" [class.shell-frame-collapsed]="sidebarCollapsed()">
+    <aside
+      class="shell-sidebar z-40"
+      [class.shell-sidebar-open]="mobileSidebarOpen()"
+      [class.shadow-soft]="mobileSidebarOpen()"
+    >
+      <div class="flex h-full flex-col gap-6">
+        <div class="rounded-[2rem]">
+          <div class="flex w-full items-start justify-between gap-3">
+            <div class="w-full">
+              <span class="flex h-21">
+                <img src="/assets/logo.png" alt="شهرداری شیراز" class="max-h-full max-w-full" />
+              </span>
+
+              <h2 class="text-base text-white text-center bg-brand-600 w-full p-3">
+                سامانه کنترل ناوگان
+              </h2>
+              <p class="text-xs font-bold bg-slate-300 text-center p-2">
+                {{ now() | jalaliDate: 'date' }}
+              </p>
+            </div>
+
+            <button
+              class="absolute left-1 top-1 h-13 w-13 place-items-center rounded-sm bg-white text-slate-500 lg:hidden"
+              type="button"
+              aria-label="بستن منو"
+              (click)="closeMobileSidebar()"
+            >
+              <ng-icon [svg]="closeIcon" size="22"></ng-icon>
+            </button>
+          </div>
+        </div>
+
+        <nav class="scrollbar-soft flex-1 overflow-y-auto px-1">
+          @for (item of navigation; track item.path) {
+            @if (canView(item)) {
+              <a
+                class="shell-nav-item group"
+                [routerLink]="item.path"
+                routerLinkActive="shell-nav-item-active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                (click)="closeMobileSidebar()"
+              >
+                <span class="shell-nav-item-icon">
+                  <ng-icon [svg]="navIcon(item)" size="20"></ng-icon>
+                </span>
+                <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.label }}</span>
+              </a>
+            }
+          }
+        </nav>
+      </div>
+    </aside>
+
+    <main class="flex min-w-0 flex-1 flex-col">
+      <header class="border-b border-line/70 bg-white/90 px-4 py-4 backdrop-blur lg:px-6">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div class="flex items-start gap-3">
+            <button
+              class="grid h-11 w-11 place-items-center rounded-sm border border-line bg-white text-slate-600 shadow-soft lg:hidden"
+              type="button"
+              aria-label="نمایش منو"
+              (click)="toggleMobileSidebar()"
+            >
+              <ng-icon [svg]="menuIcon" size="22"></ng-icon>
+            </button>
+
+            <button
+              class="hidden h-11 w-11 place-items-center rounded-sm bg-white text-slate-600 shadow-soft transition hover:border-brand-500 hover:text-brand-700 lg:grid"
+              type="button"
+              [attr.aria-label]="sidebarCollapsed() ? 'باز کردن سایدبار' : 'بستن سایدبار'"
+              [attr.title]="sidebarCollapsed() ? 'باز کردن سایدبار' : 'بستن سایدبار'"
+              (click)="toggleSidebar()"
+            >
+              <ng-icon [svg]="desktopSidebarIcon()" size="22"></ng-icon>
+            </button>
+
+            <div>
+              <h1 class="mt-1 text-xl font-bold text-ink-900 lg:text-2xl">{{ title() }}</h1>
+              <p class="mt-1 text-xs text-slate-500 sm:hidden">
+                {{ now() | jalaliDate: 'datetime' }}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3">
+            <button
+              class="grid h-13 w-13 place-items-center rounded-sm border border-neutral-300 bg-neutral-200 text-neutral-600 transition hover:border-neutral-300 hover:text-neutral-700"
+              type="button"
+              aria-label="اعلان‌ها"
+            >
+              <ng-icon [svg]="notificationIcon" size="21"></ng-icon>
+            </button>
+
+            <div
+              class="flex items-center gap-1 rounded-md border border-neutral-300 bg-neutral-200 px-4 py-1 shadow-soft"
+            >
+              <span class="grid h-11 w-11 place-items-center text-neutral-600">
+                <ng-icon [svg]="profileIcon" size="21"></ng-icon>
+              </span>
+              <div class="text-right leading-6">
+                <div class="text-sm font-bold text-ink-900">{{ displayName() }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div
+        class="min-h-0 flex-1"
+        [class.overflow-auto]="contentPadding()"
+        [class.overflow-hidden]="!contentPadding()"
+        [class.p-4]="contentPadding()"
+      >
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

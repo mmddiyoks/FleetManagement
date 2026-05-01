@@ -1,0 +1,239 @@
+<section class="tracking-page">
+  <div #mapElement class="tracking-map"></div>
+
+  @if (!panelOpen()) {
+    <button
+      class="absolute top-4 right-4 z-30 inline-flex items-center gap-2 rounded-[1.2rem] border border-white/70 bg-white/92 px-4 py-3 text-sm font-medium text-brand-700 shadow-soft backdrop-blur lg:hidden"
+      type="button"
+      (click)="showPanel()"
+    >
+      <ng-icon [svg]="menuIcon" size="20"></ng-icon>
+      <span>خودروها</span>
+    </button>
+  }
+
+  <aside
+    class="tracking-panel flex flex-col overflow-hidden"
+    [class.tracking-panel-hidden]="!panelOpen()"
+  >
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-medium text-brand-700">ناوبری زنده</p>
+        <h1 class="mt-1 text-2xl font-bold text-ink-900">ردیابی ناوگان</h1>
+      </div>
+
+      <button
+        class="grid h-11 w-11 place-items-center rounded-2xl border border-line bg-white text-slate-500 lg:hidden"
+        type="button"
+        aria-label="بستن پنل"
+        (click)="hidePanel()"
+      >
+        <ng-icon [svg]="closeIcon" size="22"></ng-icon>
+      </button>
+    </div>
+
+    <div class="mt-4 grid grid-cols-2 gap-2 rounded-[1.4rem] bg-slate-100/80 p-1">
+      <button
+        class="rounded-[1.1rem] px-4 py-3 text-sm font-medium transition"
+        [class.bg-white]="activeTab() === 'vehicles'"
+        [class.text-ink-900]="activeTab() === 'vehicles'"
+        [class.shadow-soft]="activeTab() === 'vehicles'"
+        [class.text-slate-500]="activeTab() !== 'vehicles'"
+        type="button"
+        (click)="setActiveTab('vehicles')"
+      >
+        خودروها
+      </button>
+      <button
+        class="rounded-[1.1rem] px-4 py-3 text-sm font-medium transition"
+        [class.bg-white]="activeTab() === 'layers'"
+        [class.text-ink-900]="activeTab() === 'layers'"
+        [class.shadow-soft]="activeTab() === 'layers'"
+        [class.text-slate-500]="activeTab() !== 'layers'"
+        type="button"
+        (click)="setActiveTab('layers')"
+      >
+        لایه‌ها
+      </button>
+    </div>
+
+    @if (activeTab() === 'vehicles') {
+      <label class="relative mt-4 block">
+        <span
+          class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-400"
+        >
+          <ng-icon [svg]="searchIcon" size="18"></ng-icon>
+        </span>
+        <input
+          class="field field-icon-start"
+          [ngModel]="search()"
+          (ngModelChange)="setSearch($event)"
+          placeholder="جستجو بر اساس کد خودرو، پلاک یا سازمان"
+        />
+      </label>
+
+      <div class="mt-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
+        <button
+          class="rounded-[1.3rem] border px-3 py-3 text-right transition"
+          [class.border-brand-500]="statusFilter() === 'all'"
+          [class.bg-brand-50]="statusFilter() === 'all'"
+          [class.border-line]="statusFilter() !== 'all'"
+          type="button"
+          (click)="setStatusFilter('all')"
+        >
+          <span class="block text-xs text-slate-500 text-center">همه</span>
+          <span class="mt-2 block text-xl font-bold text-ink-900 text-center">{{
+            counts().all
+          }}</span>
+        </button>
+
+        <button
+          class="rounded-[1.3rem] border px-3 py-3 text-right transition"
+          [class.border-brand-500]="statusFilter() === 'moving'"
+          [class.bg-brand-50]="statusFilter() === 'moving'"
+          [class.border-line]="statusFilter() !== 'moving'"
+          type="button"
+          (click)="setStatusFilter('moving')"
+        >
+          <span class="block text-xs text-emerald-700 text-center">درحال حرکت</span>
+          <span class="mt-2 block text-xl font-bold text-emerald-700 text-center">{{
+            counts().moving
+          }}</span>
+        </button>
+
+        <button
+          class="rounded-[1.3rem] border px-3 py-3 text-right transition"
+          [class.border-brand-500]="statusFilter() === 'stopped'"
+          [class.bg-brand-50]="statusFilter() === 'stopped'"
+          [class.border-line]="statusFilter() !== 'stopped'"
+          type="button"
+          (click)="setStatusFilter('stopped')"
+        >
+          <span class="block text-xs text-amber-700 text-center">متوقف</span>
+          <span class="mt-2 block text-xl font-bold text-amber-700 text-center">{{
+            counts().stopped
+          }}</span>
+        </button>
+
+        <button
+          class="rounded-[1.3rem] border px-3 py-3 text-right transition"
+          [class.border-brand-500]="statusFilter() === 'offline'"
+          [class.bg-brand-50]="statusFilter() === 'offline'"
+          [class.border-line]="statusFilter() !== 'offline'"
+          type="button"
+          (click)="setStatusFilter('offline')"
+        >
+          <span class="block text-xs text-rose-700 text-center">قطع</span>
+          <span class="mt-2 block text-xl font-bold text-rose-700 text-center">{{
+            counts().offline
+          }}</span>
+        </button>
+      </div>
+
+      @if (error()) {
+        <div
+          class="mt-4 rounded-[1.4rem] border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-600"
+        >
+          {{ error() }}
+        </div>
+      }
+
+      <div class="mt-4 min-h-0 flex-1 overflow-hidden">
+        <div class="scrollbar-soft h-full space-y-3 overflow-y-auto pl-1">
+          @if (loading()) {
+            <div
+              class="rounded-[1.6rem] border border-line bg-white/92 px-4 py-12 text-center text-sm text-slate-500"
+            >
+              در حال دریافت اطلاعات ناوگان...
+            </div>
+          } @else if (!filteredVehicles().length) {
+            <div
+              class="rounded-[1.6rem] border border-line bg-white/92 px-4 py-12 text-center text-sm text-slate-500"
+            >
+              موردی با این فیلتر پیدا نشد.
+            </div>
+          } @else {
+            @for (vehicle of filteredVehicles(); track trackById($index, vehicle)) {
+              <button
+                class="tracking-card w-full text-right transition"
+                [class.tracking-card-active]="selectedId() === vehicle.id"
+                type="button"
+                (click)="selectVehicle(vehicle)"
+              >
+                <div class="flex items-center gap-3">
+                  <span class="tracking-card-icon">
+                    <ng-icon [svg]="carIcon" size="22"></ng-icon>
+                  </span>
+
+
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-xs text-slate-400">{{ vehicle.organizationName }}</p>
+
+                    <div class="mt-1 flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <h3 class="truncate text-xl font-extrabold text-ink-900">
+                          {{ vehicle.vehicleCode }}
+                        </h3>
+                        <p class="mt-1 truncate text-sm text-slate-500">
+                          {{ vehicle.usageType }} - {{ vehicle.plateNumber }}
+                        </p>
+                      </div>
+
+                      <span [class]="statusClass(vehicle.status)">{{
+                        statusLabel(vehicle.status)
+                      }}</span>
+                    </div>
+                  </div>
+                  
+                </div>
+              </button>
+            }
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="mt-4 min-h-0 flex-1 rounded-[1.8rem] border border-line bg-white/65"></div>
+    }
+  </aside>
+
+  @if (selectedVehicle(); as vehicle) {
+    <article
+      class="tracking-detail border border-white/70 bg-white/92 p-4 shadow-soft backdrop-blur"
+      [class.tracking-detail-hidden]="panelOpen()"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs text-slate-400">خودروی انتخاب شده</p>
+          <h2 class="mt-1 text-lg font-bold text-ink-900">{{ vehicle.vehicleCode }}</h2>
+        </div>
+        <span [class]="statusClass(vehicle.status)">{{ statusLabel(vehicle.status) }}</span>
+      </div>
+
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <div class="rounded-[1.3rem] bg-slate-50 px-3 py-3">
+          <p class="text-xs text-slate-400">سازمان</p>
+          <p class="mt-1 font-medium text-slate-700">{{ vehicle.organizationName }}</p>
+        </div>
+        <div class="rounded-[1.3rem] bg-slate-50 px-3 py-3">
+          <p class="text-xs text-slate-400">کاربری</p>
+          <p class="mt-1 font-medium text-slate-700">{{ vehicle.usageType }}</p>
+        </div>
+        <div class="rounded-[1.3rem] bg-slate-50 px-3 py-3">
+          <p class="text-xs text-slate-400">سرعت فعلی</p>
+          <p class="mt-1 font-medium text-slate-700">{{ speedLabel(vehicle) }}</p>
+        </div>
+        <div class="rounded-[1.3rem] bg-slate-50 px-3 py-3">
+          <p class="text-xs text-slate-400">آخرین بروزرسانی</p>
+          <p class="mt-1 font-medium text-slate-700">{{ lastUpdate(vehicle) }}</p>
+        </div>
+      </div>
+
+      @if (vehicle.activeShift) {
+        <div class="mt-3 rounded-[1.3rem] bg-brand-50 px-3 py-3 text-sm text-brand-700">
+          راننده فعال:
+          <span class="font-bold">{{ vehicle.activeShift.driverName }}</span>
+        </div>
+      }
+    </article>
+  }
+</section>

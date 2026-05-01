@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@import "ol/ol.css";
+
+@font-face {
+  font-family: "Vazir";
+  src: url("/assets/font/Vazir-FD-WOL.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Vazir";
+  src: url("/assets/font/Vazir-Medium-FD-WOL.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Vazir";
+  src: url("/assets/font/Vazir-Bold-FD-WOL.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+}
+
+:root {
+  color-scheme: light;
+  --brand-50: #eefcfb;
+  --brand-100: #d6f7f4;
+  --brand-500: #49c2c0;
+  --brand-600: #2eb0b1;
+  --brand-700: #1f878d;
+  --ink-900: #16323c;
+  --surface: #ffffff;
+  --line: #d9e7ec;
+  --success-500: #39bb92;
+  --warning-500: #f0b35e;
+  --danger-500: #eb5b67;
+  --shadow-soft: 0 20px 60px rgba(22, 50, 60, 0.12);
+}
+
+@theme inline {
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-ink-900: var(--ink-900);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-success-500: var(--success-500);
+  --color-warning-500: var(--warning-500);
+  --color-danger-500: var(--danger-500);
+  --shadow-soft: var(--shadow-soft);
+  --font-vazir: "Vazir", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  height: 100%;
+}
+
+app-root {
+  display: block;
+  min-height: 100%;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Vazir", sans-serif;
+  background:
+    radial-gradient(circle at top right, rgba(73, 194, 192, 0.18), transparent 24%),
+    radial-gradient(circle at bottom left, rgba(31, 135, 141, 0.09), transparent 22%),
+    #f4f8fb;
+  color: var(--ink-900);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app-card {
+  border: 1px solid rgba(73, 194, 192, 0.18);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(18px);
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #f8fbfc;
+  color: var(--ink-900);
+  border-radius: 0.95rem;
+  padding: 0.8rem 1rem;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.field::placeholder {
+  color: #95aab2;
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 4px rgba(73, 194, 192, 0.14);
+  background: #ffffff;
+}
+
+.field-icon-start {
+  padding-inline-start: 3rem;
+}
+
+.field-icon-end {
+  padding-inline-end: 5.5rem;
+}
+
+.field-icon-both {
+  padding-inline-start: 3rem;
+  padding-inline-end: 5.5rem;
+}
+
+.btn-primary {
+  border: none;
+  border-radius: 1rem;
+  color: white;
+  background: linear-gradient(135deg, var(--brand-500), var(--brand-700));
+  box-shadow: 0 12px 28px rgba(46, 176, 177, 0.24);
+}
+
+.btn-secondary {
+  border: 1px solid rgba(73, 194, 192, 0.26);
+  border-radius: 1rem;
+  background: rgba(238, 252, 251, 0.95);
+  color: var(--brand-700);
+}
+
+.btn-danger {
+  border: 1px solid rgba(235, 91, 103, 0.22);
+  border-radius: 1rem;
+  background: rgba(255, 239, 241, 0.92);
+  color: var(--danger-500);
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.status-moving {
+  background: rgba(57, 187, 146, 0.14);
+  color: #14875e;
+}
+
+.status-stopped {
+  background: rgba(240, 179, 94, 0.18);
+  color: #9c6817;
+}
+
+.status-offline {
+  background: rgba(235, 91, 103, 0.14);
+  color: #c54157;
+}
+
+.table-shell {
+  border: 1px solid rgba(217, 231, 236, 0.94);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-soft);
+}
+
+.scrollbar-soft {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(73, 194, 192, 0.4) transparent;
+}
+
+.scrollbar-soft::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scrollbar-soft::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(73, 194, 192, 0.32);
+}
